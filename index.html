@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Ransomware Simulation Lab</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Segoe UI, Arial, sans-serif;
+      background: #0b4aa2;
+      color: #fff;
+      user-select: none;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Desktop */
+    #desktop {
+      display: grid;
+      grid-template-columns: repeat(5, 120px);
+      gap: 20px;
+      padding: 30px;
+    }
+
+    .icon {
+      width: 100px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .icon img {
+      width: 64px;
+      height: 64px;
+      display: block;
+      margin: 0 auto 5px;
+    }
+
+    .icon span {
+      font-size: 13px;
+      word-wrap: break-word;
+    }
+
+    .disabled {
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    /* Ransomware Screen */
+    #ransomScreen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.95);
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      z-index: 9999;
+      padding: 20px;
+    }
+
+    #ransomScreen h1 {
+      color: #ff3b3b;
+      margin-bottom: 10px;
+    }
+
+    #ransomScreen p {
+      max-width: 700px;
+      line-height: 1.5;
+    }
+
+    /* Progress Bar */
+    .progress-container {
+      width: 400px;
+      height: 25px;
+      background: #333;
+      border-radius: 5px;
+      margin: 20px 0;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ff3b3b, #ff9f43);
+      transition: width 0.3s;
+    }
+
+    /* Countdown */
+    #countdown {
+      font-size: 24px;
+      font-weight: bold;
+      margin-top: 15px;
+      color: #ffd700;
+    }
+
+    /* Decrypt Section */
+    #decryptBox {
+      margin-top: 25px;
+    }
+
+    #decryptBox input {
+      width: 420px;
+      padding: 10px;
+      border-radius: 5px;
+      border: none;
+      font-size: 14px;
+    }
+
+    #decryptBox button {
+      margin-left: 5px;
+      padding: 10px 15px;
+      border: none;
+      background: #2ecc71;
+      color: #000;
+      font-weight: bold;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+
+    #restartBtn {
+      margin-top: 20px;
+      padding: 10px 20px;
+      background: #3498db;
+      border: none;
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+
+    #flagMessage {
+      margin-top: 20px;
+      font-size: 22px;
+      font-weight: bold;
+      color: #00ff99;
+      display: none;
+    }
+
+    /* Footer */
+    #footer {
+      position: fixed;
+      bottom: 5px;
+      right: 10px;
+      font-size: 12px;
+      color: #ddd;
+      opacity: 0.7;
+    }
+  </style>
+</head>
+<body>
+
+<div id="desktop">
+
+  <!-- Folders (10) -->
+  <div class="icon file"><img src="https://cdn-icons-png.flaticon.com/512/716/716784.png"><span>Documents</span></div>
+  <div class="icon file"><img src="https://cdn-icons-png.flaticon.com/512/716/716784.png"><span>Pictures</span></div>
+  <div class="icon file"><img src="https://cdn-icons-png.flaticon.com/512/716/716784.png"><span>Videos</span></div>
+  <div class="icon file"><img src="https://cdn-icons-png.flaticon.com/512/716/716784.png"><span>Projects</span></div>
+  <div class="icon file"><img src="https://cdn-icons-png.flaticon.com/512/716/716784.png"><span>Backups</span></div>
+  <div class="icon file"><img src="https://cdn-icons-png.flaticon.com/512/716/716784.png"><span>Clients</span></div>
+  <div class="icon file"><img src="https://cdn-icons-png.flaticon.com/512/716/716784.png"><span>HR Files</span></div>
+  <div class="icon file"><img src="https://cdn-icons-png.flaticon.com/512/716/716784.png"><span>Finance</span></div>
+  <div class="icon file"><img src="https://cdn-icons-png.flaticon.com/512/716/716784.png"><span>Reports</span></div>
+  <div class="icon file"><img src="https://cdn-icons-png.flaticon.com/512/716/716784.png"><span>Training</span></div>
+
+  <!-- Apps -->
+  <div class="icon file"><img src="https://cdn-icons-png.flaticon.com/512/732/732212.png"><span>Firefox</span></div>
+  <div class="icon file"><img src="https://cdn-icons-png.flaticon.com/512/732/732205.png"><span>Chrome</span></div>
+  <div class="icon file"><img src="https://cdn-icons-png.flaticon.com/512/3081/3081559.png"><span>Game.exe</span></div>
+
+  <!-- Ransomware -->
+  <div class="icon" id="ransomFile">
+    <img src="https://cdn-icons-png.flaticon.com/512/564/564619.png">
+    <span>ransom.exe</span>
+  </div>
+
+</div>
+
+<!-- Ransom Screen -->
+<div id="ransomScreen">
+  <h1>⚠ Your Files Have Been Encrypted ⚠</h1>
+
+  <p>
+    Encryption Key:
+    <br>
+    <strong>x 82:? 2446DD E@ J@FC DJDE6> ?@ ?665 E@ A2J</strong>
+  </p>
+
+  <h3>Encrypting Files...</h3>
+
+  <div class="progress-container">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <p id="progressText">0% Complete</p>
+
+  <h2>💰 Ransom Demand</h2>
+
+  <p>
+    Please Pay <strong>$260,000</strong> in cryptocurrency.
+    <br>
+    Failure to comply will result in public exposure of your data.
+  </p>
+
+  <div id="countdown">Time Left: 24:00:00</div>
+
+  <!-- Decrypt Box -->
+  <div id="decryptBox">
+    <p>Enter Response / Decryption Message:</p>
+    <input type="text" id="decryptInput" placeholder="Type your response here...">
+    <button onclick="checkKey()">Submit</button>
+  </div>
+
+  <div id="flagMessage">🏁 Congratulations on responding to your first Ransomware!</div>
+
+  <!-- Restart -->
+  <button id="restartBtn" onclick="restartSimulation()">Restart Simulation</button>
+
+  <p style="margin-top:15px; font-size:13px; opacity:0.7;">
+    This is a cybersecurity training simulation. No real files are harmed.
+  </p>
+</div>
+
+<div id="footer">Cybersecurity Training Simulation</div>
+
+<script>
+  const ransomFile = document.getElementById("ransomFile");
+  const ransomScreen = document.getElementById("ransomScreen");
+  const progressBar = document.getElementById("progressBar");
+  const progressText = document.getElementById("progressText");
+  const files = document.querySelectorAll(".file");
+  const countdownEl = document.getElementById("countdown");
+  const flagMessage = document.getElementById("flagMessage");
+  const decryptInput = document.getElementById("decryptInput");
+
+  let encrypting = false;
+  let countdownTimer;
+
+  const SECRET_PHRASE = "I gain access to your system no need to pay";
+
+  // Activate ransomware
+  ransomFile.addEventListener("dblclick", () => {
+    if (encrypting) return;
+
+    encrypting = true;
+    startEncryption();
+  });
+
+  function startEncryption() {
+    ransomScreen.style.display = "flex";
+
+    let progress = 0;
+
+    const interval = setInterval(() => {
+      progress += Math.floor(Math.random() * 5) + 2;
+
+      if (progress >= 100) {
+        progress = 100;
+        clearInterval(interval);
+        lockFiles();
+      }
+
+      progressBar.style.width = progress + "%";
+      progressText.textContent = progress + "% Complete";
+
+    }, 300);
+
+    startCountdown(24 * 60 * 60);
+  }
+
+  function lockFiles() {
+    files.forEach(file => {
+      file.classList.add("disabled");
+      file.style.filter = "grayscale(100%)";
+    });
+  }
+
+  function startCountdown(seconds) {
+    let remaining = seconds;
+
+    clearInterval(countdownTimer);
+
+    countdownTimer = setInterval(() => {
+      if (remaining <= 0) return;
+
+      remaining--;
+
+      const h = String(Math.floor(remaining / 3600)).padStart(2, "0");
+      const m = String(Math.floor((remaining % 3600) / 60)).padStart(2, "0");
+      const s = String(remaining % 60).padStart(2, "0");
+
+      countdownEl.textContent = `Time Left: ${h}:${m}:${s}`;
+
+    }, 1000);
+  }
+
+  // Check secret phrase
+  function checkKey() {
+    const value = decryptInput.value.trim();
+
+    if (value === SECRET_PHRASE) {
+      flagMessage.style.display = "block";
+      flagMessage.style.color = "#00ff99";
+    } else {
+      alert("Invalid response. Access denied.");
+    }
+  }
+
+  // Restart simulation
+  function restartSimulation() {
+    encrypting = false;
+
+    // Reset UI
+    ransomScreen.style.display = "none";
+    progressBar.style.width = "0%";
+    progressText.textContent = "0% Complete";
+    decryptInput.value = "";
+    flagMessage.style.display = "none";
+
+    // Restore files
+    files.forEach(file => {
+      file.classList.remove("disabled");
+      file.style.filter = "none";
+    });
+
+    clearInterval(countdownTimer);
+    countdownEl.textContent = "Time Left: 24:00:00";
+  }
+<!-- esab46inreversetomakeitmorechallenging. -->
+<!-- ZWNobyAiTXkgbmFtZSBpcyBQZXJjeSBJJ20gdGhlIHNvbiBvZiBQb3NlaWRvbiB0aGUgZ3JlYXRlc3QgaGFja2VyIGluIHRoZSB3b3JsZCBhbmQgSSdtIGEgd2VpcmRvLCBJIHVzZWQgUk9UNDcgdG8gbG9ja2VkIHlvdXIgZmlsZXMsIGl0J3MgdmVyeSBlYXN5IiB0ZXh0LnR4dA== -->
+  // Normal file behavior
+  files.forEach(file => {
+    file.addEventListener("dblclick", () => {
+      if (!encrypting) {
+        alert("Simulation: This file opens normally. Be careful with unknown .exe files!");
+      }
+    });
+  });
+</script>
+
+</body>
+</html>
